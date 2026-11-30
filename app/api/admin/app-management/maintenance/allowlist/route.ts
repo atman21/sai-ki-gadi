@@ -140,14 +140,17 @@ export async function POST(request: Request) {
       );
     }
 
+    const afterData = allowlistAuditSnapshot(
+      data as Record<string, unknown> | null,
+    );
     void recordChange({
       ...auditBase,
       resourceId: String(data?.id ?? ""),
       action: "app.maintenance.allowlist.create",
       description: "Added maintenance allowlist number",
-      afterData: allowlistAuditSnapshot(
-        data as Record<string, unknown> | null,
-      ),
+      changedFields: Object.keys(afterData),
+      beforeData: null,
+      afterData,
     });
 
     return NextResponse.json({ ok: true, item: data });

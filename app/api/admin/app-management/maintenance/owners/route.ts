@@ -161,16 +161,19 @@ export async function POST(request: Request) {
       );
     }
 
+    const afterData = {
+      user_id: user.id,
+      phone: norm.e164,
+      has_description: Boolean(description),
+    };
     void recordChange({
       ...auditBase,
       resourceId: String(user.id),
       action: "app.maintenance.owners.create",
       description: "Added owner bypass user for maintenance",
-      afterData: {
-        user_id: user.id,
-        phone: norm.e164,
-        has_description: Boolean(description),
-      },
+      changedFields: Object.keys(afterData),
+      beforeData: null,
+      afterData,
     });
 
     return NextResponse.json({
@@ -244,7 +247,9 @@ export async function DELETE(request: Request) {
       ...auditBase,
       action: "app.maintenance.owners.delete",
       description: "Removed owner bypass user",
+      changedFields: ["user_id"],
       beforeData: { user_id: userId },
+      afterData: null,
     });
 
     return NextResponse.json({ ok: true });

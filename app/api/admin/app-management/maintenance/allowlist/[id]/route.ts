@@ -6,6 +6,7 @@ import {
 } from "@/lib/admin-api";
 import {
   clientMetaFromRequest,
+  diffChangedFields,
   recordChange,
   recordFailure,
 } from "@/lib/admin-audit";
@@ -124,14 +125,19 @@ export async function PUT(request: Request, context: Ctx) {
       );
     }
 
+    const beforeData = allowlistAuditSnapshot(
+      before as Record<string, unknown>,
+    );
+    const afterData = allowlistAuditSnapshot(
+      data as Record<string, unknown> | null,
+    );
     void recordChange({
       ...auditBase,
       action: "app.maintenance.allowlist.update",
       description: "Updated maintenance allowlist entry",
-      beforeData: allowlistAuditSnapshot(
-        before as Record<string, unknown>,
-      ),
-      afterData: allowlistAuditSnapshot(data as Record<string, unknown> | null),
+      changedFields: diffChangedFields(beforeData, afterData),
+      beforeData,
+      afterData,
     });
 
     return NextResponse.json({ ok: true, item: data });
@@ -203,13 +209,16 @@ export async function DELETE(request: Request, context: Ctx) {
       );
     }
 
+    const beforeData = allowlistAuditSnapshot(
+      before as Record<string, unknown>,
+    );
     void recordChange({
       ...auditBase,
       action: "app.maintenance.allowlist.delete",
       description: "Removed maintenance allowlist entry",
-      beforeData: allowlistAuditSnapshot(
-        before as Record<string, unknown>,
-      ),
+      changedFields: Object.keys(beforeData),
+      beforeData,
+      afterData: null,
     });
 
     return NextResponse.json({ ok: true });
