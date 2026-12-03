@@ -113,6 +113,7 @@ export const TAB_PERMISSION_MAP: Record<string, AdminPermission> = {
   "ai-usage": "help_ai.view",
   "ai-security-audit": "help_ai.view",
   "app-maintenance": "app.view",
+  "app-text": "app.view",
 };
 
 export const PERMISSION_MODULES: {

@@ -38,7 +38,8 @@ export type AdminNavTabKey =
   | "ai-conversations"
   | "ai-usage"
   | "ai-security-audit"
-  | "app-maintenance";
+  | "app-maintenance"
+  | "app-text";
 
 type NavIconConfig = {
   bgClass: string;
@@ -483,6 +484,17 @@ const NAV_ICON_CONFIG: Record<AdminNavTabKey, NavIconConfig> = {
     icon: (
       <NavSvg className="h-4 w-4">
         <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+      </NavSvg>
+    ),
+  },
+  "app-text": {
+    bgClass: "bg-sky-100",
+    colorClass: "text-sky-700",
+    icon: (
+      <NavSvg className="h-4 w-4">
+        <path d="M4 7V4h16v3" />
+        <path d="M9 20h6" />
+        <path d="M12 4v16" />
       </NavSvg>
     ),
   },

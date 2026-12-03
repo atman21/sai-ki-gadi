@@ -76,6 +76,12 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   "app.maintenance.allowlist.delete": "Maintenance Allowlist Number Removed",
   "app.maintenance.owners.create": "Maintenance Owner Bypass Added",
   "app.maintenance.owners.delete": "Maintenance Owner Bypass Removed",
+  "app.text.draft_save": "App Text Draft Saved",
+  "app.text.publish": "App Text Published",
+  "app.text.reset": "App Text Reset",
+  "app.theme.draft_save": "App Theme Color Draft Saved",
+  "app.theme.publish": "App Theme Color Published",
+  "app.theme.reset": "App Theme Color Reset",
 };
 
 export function auditActionLabel(action: string): string {

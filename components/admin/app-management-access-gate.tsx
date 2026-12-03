@@ -2,6 +2,7 @@
 
 import { useAdminAccessOptional } from "@/components/admin/admin-access-provider";
 import { AppMaintenanceAdminPanel } from "@/components/admin/app-maintenance-admin-panel";
+import { AppTextAdminPanel } from "@/components/admin/app-text-admin-panel";
 import {
   resolveAppManagementPanelAccess,
   type AppManagementTabKey,
@@ -46,6 +47,10 @@ export function AppManagementAccessGate({ tabKey }: Props) {
 
   if (tabKey === "app-maintenance") {
     return <AppMaintenanceAdminPanel />;
+  }
+
+  if (tabKey === "app-text") {
+    return <AppTextAdminPanel />;
   }
 
   return null;

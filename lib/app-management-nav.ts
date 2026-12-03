@@ -1,6 +1,9 @@
 import type { AdminPermission } from "@/lib/admin-permissions";
 
-export const APP_MANAGEMENT_TAB_KEYS = ["app-maintenance"] as const;
+export const APP_MANAGEMENT_TAB_KEYS = [
+  "app-maintenance",
+  "app-text",
+] as const;
 
 export type AppManagementTabKey = (typeof APP_MANAGEMENT_TAB_KEYS)[number];
 
@@ -22,6 +25,14 @@ export const APP_MANAGEMENT_NAV_ITEMS: readonly AppManagementNavItem[] = [
     managePermission: "app.manage",
     summary:
       "Remote app maintenance, schedule, emergency force, and allowed mobile numbers.",
+  },
+  {
+    key: "app-text",
+    label: "App Text Manager",
+    viewPermission: "app.view",
+    managePermission: "app.manage",
+    summary:
+      "Edit and publish Home Screen copy per language (draft vs published).",
   },
 ];
 
