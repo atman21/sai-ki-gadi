@@ -2,7 +2,8 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 
 export const ADMIN_SESSION_COOKIE = "merigaadi_admin_session";
 
-const SESSION_MAX_AGE_MS = 60 * 60 * 8 * 1000; // 8 hours (was 7 days)
+// const SESSION_MAX_AGE_MS = 60 * 60 * 8 * 1000; // 8 hours (was 7 days)
+const SESSION_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 
 export type AdminSessionPayload = {
   /** Present for DB-backed admin panel users. */
