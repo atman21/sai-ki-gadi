@@ -1,4 +1,8 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
+import { getAdminSessionPayload } from "@/lib/admin-session";
+import { resolveActorFromSession } from "@/lib/admin-rbac";
+import { actorCanAccess } from "@/lib/dashboard-ssr-permissions";
 import { notFound } from "next/navigation";
 
 import {
@@ -7,7 +11,7 @@ import {
   adminUserFullName,
   normalizeAdminUserDetail,
 } from "@/app/dashboard/components/admin-user-profile-sections";
-import { supabaseAdmin } from "@/lib/supabase-admin";
+import { supabaseAdmin, usingServiceRole } from "@/lib/supabase-admin";
 
 import { DocumentManager } from "./document-manager";
 import { VerificationActions } from "./verification-actions";
@@ -74,10 +78,22 @@ async function fetchAdminUser(userId: string) {
 
 export default async function VerificationUserPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ userId: string }>;
+  searchParams: Promise<{ from?: string; page?: string }>;
 }) {
+  // Verify access before reading private documents or generating signed URLs.
+  const session = getAdminSessionPayload(await cookies());
+  const actor = session ? await resolveActorFromSession(session) : null;
+  if (!actorCanAccess(actor, "members.view")) notFound();
+  if (!usingServiceRole) throw new Error("Admin database configuration is unavailable.");
   const { userId } = await params;
+  const queueParams = await searchParams;
+  const returnParams = new URLSearchParams();
+  if (queueParams.from === "rejected") returnParams.set("status", "rejected");
+  if (/^\d{1,8}$/.test(queueParams.page ?? "")) returnParams.set("page", String(Math.max(1, Number(queueParams.page))));
+  const returnTo = `/dashboard/verification${returnParams.size ? `?${returnParams}` : ""}`;
 
   const [user, docsResult] = await Promise.all([
     fetchAdminUser(userId),
@@ -163,10 +179,11 @@ export default async function VerificationUserPage({
       <main className="mx-auto w-full max-w-6xl px-6 py-10">
         <div className="mb-6">
           <Link
-            href="/dashboard"
+            href={returnTo}
+            prefetch={false}
             className="text-sm font-semibold text-indigo-600 hover:underline"
           >
-            ← Back to dashboard
+            ← Back to verification list
           </Link>
         </div>
 
@@ -183,6 +200,7 @@ export default async function VerificationUserPage({
             <VerificationActions
               userId={userId}
               isVerified={Boolean(user.verified)}
+              returnTo={returnTo}
             />
           </div>
         </section>

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 
 import { requireAdminPermission, safeErrorMessage } from "@/lib/admin-api";
 import { writeAdminAuditLog, clientMetaFromRequest } from "@/lib/admin-audit";
@@ -102,6 +103,8 @@ export async function POST(request: Request) {
       ...clientMetaFromRequest(request),
     });
 
+    revalidatePath("/dashboard/verification");
+    revalidatePath("/dashboard");
     return NextResponse.json({
       ok: true,
       reviewedBy: actorLabel,

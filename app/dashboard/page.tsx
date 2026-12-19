@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { Suspense } from "react";
+import { redirect } from "next/navigation";
 
 import { actorCanViewFraudReports } from "@/lib/dashboard-fraud-ssr";
 import {
@@ -241,7 +242,11 @@ function fullNameOf(user: UserRow): string {
   return "Unknown user";
 }
 
-export default async function DashboardPage() {
+export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
+  // Keep existing bookmarked/menu URLs working without running dashboard bootstrap.
+  const tab = (await searchParams).tab;
+  if (tab === "pending") redirect("/dashboard/verification");
+  if (tab === "rejected-partial") redirect("/dashboard/verification?status=rejected");
   const cookieStore = await cookies();
   const session = getAdminSessionPayload(cookieStore);
 
