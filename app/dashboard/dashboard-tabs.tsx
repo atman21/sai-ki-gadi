@@ -652,8 +652,13 @@ export function DashboardTabs({
 
   const selectTab = useCallback(
     (key: TabKey) => {
-      setActiveTab(key);
       setNavOpen(false);
+      // Verification has a lightweight route; avoid hydrating unrelated dashboard data.
+      if (key === "pending" || key === "rejected-partial") {
+        router.push(key === "pending" ? "/dashboard/verification" : "/dashboard/verification?status=rejected");
+        return;
+      }
+      setActiveTab(key);
       const params = new URLSearchParams(searchParams.toString());
       if (key === "overview") params.delete("tab");
       else params.set("tab", key);
@@ -3258,7 +3263,7 @@ export function DashboardTabs({
                         key={user.id}
                         className="cursor-pointer hover:bg-slate-50"
                         onClick={() => {
-                          router.push(`/dashboard/verification/${user.id}`);
+                          router.push(`/dashboard/verification/${user.id}?from=pending`);
                         }}
                       >
                         <td className="px-4 py-3">
@@ -3328,7 +3333,7 @@ export function DashboardTabs({
                       key={user.id}
                       className="cursor-pointer hover:bg-slate-50"
                       onClick={() => {
-                        router.push(`/dashboard/verification/${user.id}`);
+                        router.push(`/dashboard/verification/${user.id}?from=rejected`);
                       }}
                     >
                       <td className="px-4 py-3">

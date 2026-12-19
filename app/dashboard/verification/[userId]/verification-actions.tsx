@@ -1,22 +1,28 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 type VerificationActionsProps = {
   userId: string;
   isVerified: boolean;
+  returnTo: string;
 };
 
 export function VerificationActions({
   userId,
   isVerified,
+  returnTo,
 }: VerificationActionsProps) {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const submitting = useRef(false);
 
   const acceptVerification = async () => {
+    if (submitting.current) return;
+    submitting.current = true;
+    let succeeded = false;
     setError("");
     setIsSubmitting(true);
     try {
@@ -33,16 +39,23 @@ export function VerificationActions({
         setError(payload.error ?? "Could not mark user as verified.");
         return;
       }
-      router.push("/dashboard");
-      router.refresh();
+      // Successful mutation: navigate once to the lightweight queue.
+      succeeded = true;
+      router.replace(returnTo);
     } catch {
       setError("Could not mark user as verified.");
     } finally {
-      setIsSubmitting(false);
+      if (!succeeded) {
+        submitting.current = false;
+        setIsSubmitting(false);
+      }
     }
   };
 
   const rejectVerification = async () => {
+    if (submitting.current) return;
+    submitting.current = true;
+    let succeeded = false;
     setError("");
     setIsSubmitting(true);
 
@@ -66,12 +79,15 @@ export function VerificationActions({
         return;
       }
 
-      router.push("/dashboard?tab=rejected");
-      router.refresh();
+      succeeded = true;
+      router.replace(returnTo);
     } catch {
       setError("Could not reject user.");
     } finally {
-      setIsSubmitting(false);
+      if (!succeeded) {
+        submitting.current = false;
+        setIsSubmitting(false);
+      }
     }
   };
 
